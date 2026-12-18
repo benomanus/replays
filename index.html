@@ -27,7 +27,7 @@
       min-height: 100vh;
       padding: 20px;
     }
-    .wrap { max-width: 1480px; margin: 0 auto; }
+    .wrap { max-width: 1560px; margin: 0 auto; }
 
     header {
       background: linear-gradient(135deg, #171d26 0%, #10141b 100%);
@@ -108,7 +108,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -119,7 +119,7 @@
       padding: 12px 14px;
       text-align: center;
     }
-    .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--gold); }
+    .kpi-val { font-size: 1.22rem; font-weight: 800; color: var(--gold); }
     .kpi-lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
 
     .chart-box {
@@ -255,7 +255,8 @@
       <div class="kpi"><div class="kpi-val" id="kpiPlayers">0</div><div class="kpi-lbl">Játékos</div></div>
       <div class="kpi"><div class="kpi-val" id="kpiWr">-</div><div class="kpi-lbl">Átlag WR%</div></div>
       <div class="kpi"><div class="kpi-val" id="kpiDmg">-</div><div class="kpi-lbl">Átlag DMG</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiAssist">-</div><div class="kpi-lbl">Átlag Assist</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiHit">-</div><div class="kpi-lbl">HIT %</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiPen">-</div><div class="kpi-lbl">PEN %</div></div>
       <div class="kpi"><div class="kpi-val" id="kpiSurv">-</div><div class="kpi-lbl">Túlélés %</div></div>
     </div>
 
@@ -282,8 +283,9 @@
             <th data-sort="wr">WR%</th>
             <th data-sort="avgDmg">Átlag DMG</th>
             <th data-sort="avgAssist">Assist</th>
+            <th data-sort="hitPct">HIT %</th>
+            <th data-sort="penPct">PEN %</th>
             <th data-sort="avgKills">Ölés</th>
-            <th data-sort="avgSpot">Spot</th>
             <th data-sort="surv">Túlélés %</th>
           </tr>
         </thead>
@@ -301,6 +303,8 @@
             <th>WR%</th>
             <th>Gy / V</th>
             <th>Átlag csapat DMG</th>
+            <th>HIT %</th>
+            <th>PEN %</th>
             <th>Túlélés %</th>
           </tr>
         </thead>
@@ -395,6 +399,14 @@
       renderAll();
     }
 
+    function firstNum(obj, keys) {
+      if (!obj) return null;
+      for (const k of keys) {
+        if (typeof obj[k] === "number" && Number.isFinite(obj[k])) return obj[k];
+      }
+      return null;
+    }
+
     function parseWotReplay(arrayBuffer, fileName) {
       const view = new DataView(arrayBuffer);
       if (arrayBuffer.byteLength < 16) return null;
@@ -436,13 +448,20 @@
           recorderTeam = team;
           recorderPlatoon = platoon;
         }
+
+        const shots = firstNum(st, ["shots", "shotsFired"]);
+        const hits = firstNum(st, ["directHits", "hits"]);
+        const piercings = firstNum(st, ["piercings", "directHitsReceivedPiercings", "pierced"]);
+
         players.push({
           name, clan, team, platoon,
           damage: Number(st.damageDealt) || 0,
           assist: (Number(st.damageAssistedRadio) || 0) + (Number(st.damageAssistedTrack) || 0),
-          spot: Number(st.damageAssistedRadio) || 0,
           kills: Number(st.kills) || 0,
-          survived: (st.deathReason === -1 || st.health > 0) ? 1 : 0
+          survived: (st.deathReason === -1 || st.health > 0) ? 1 : 0,
+          shots,
+          hits,
+          piercings
         });
       }
 
@@ -466,6 +485,11 @@
         enemyClans,
         players
       };
+    }
+
+    function fmtPct(num, den) {
+      if (!den || den <= 0 || num === null || num === undefined) return "-";
+      return `${((num / den) * 100).toFixed(1)}%`;
     }
 
     function renderTrend(battles) {
@@ -495,7 +519,8 @@
       const playerMap = {};
       const mapStats = {};
       const enemyStats = {};
-      let totalWins = 0, totalDmg = 0, totalAssist = 0, totalSurv = 0, totalSamples = 0;
+      let totalWins = 0, totalDmg = 0, totalSurv = 0, totalSamples = 0;
+      let allShots = 0, allHits = 0, allPiercings = 0;
 
       for (const b of BATTLES) {
         const isWin = b.outcome === "win" ? 1 : 0;
@@ -504,9 +529,15 @@
         const allies = b.recorderTeam ? b.players.filter(p => p.team === b.recorderTeam) : b.players;
         const allyDmg = allies.reduce((s, p) => s + p.damage, 0);
         const allySurv = allies.length ? allies.reduce((s, p) => s + p.survived, 0) / allies.length : 0;
+        let mapShots = 0, mapHits = 0, mapPiercings = 0;
+        for (const p of allies) {
+          if (p.shots !== null) mapShots += p.shots;
+          if (p.hits !== null) mapHits += p.hits;
+          if (p.piercings !== null) mapPiercings += p.piercings;
+        }
 
         if (!mapStats[b.mapName]) {
-          mapStats[b.mapName] = { map: b.mapName, battles: 0, wins: 0, losses: 0, dmgSum: 0, survSum: 0 };
+          mapStats[b.mapName] = { map: b.mapName, battles: 0, wins: 0, losses: 0, dmgSum: 0, survSum: 0, shots: 0, hits: 0, piercings: 0 };
         }
         const ms = mapStats[b.mapName];
         ms.battles++;
@@ -514,6 +545,9 @@
         if (b.outcome === "loss") ms.losses++;
         ms.dmgSum += allyDmg;
         ms.survSum += allySurv;
+        ms.shots += mapShots;
+        ms.hits += mapHits;
+        ms.piercings += mapPiercings;
 
         for (const tag of b.enemyClans) {
           if (!enemyStats[tag]) enemyStats[tag] = { tag, battles: 0, wins: 0, losses: 0, maps: {} };
@@ -529,7 +563,7 @@
           if (allowedClans.length && !allowedClans.includes(p.clan)) continue;
 
           if (!playerMap[p.name]) {
-            playerMap[p.name] = { name: p.name, clan: p.clan, battles: 0, wins: 0, dmg: 0, assist: 0, kills: 0, spot: 0, surv: 0 };
+            playerMap[p.name] = { name: p.name, clan: p.clan, battles: 0, wins: 0, dmg: 0, assist: 0, kills: 0, surv: 0, shots: 0, hits: 0, piercings: 0 };
           }
           const acc = playerMap[p.name];
           if (p.clan) acc.clan = p.clan;
@@ -538,11 +572,12 @@
           acc.dmg += p.damage;
           acc.assist += p.assist;
           acc.kills += p.kills;
-          acc.spot += p.spot;
           acc.surv += p.survived;
+          if (p.shots !== null) { acc.shots += p.shots; allShots += p.shots; }
+          if (p.hits !== null) { acc.hits += p.hits; allHits += p.hits; }
+          if (p.piercings !== null) { acc.piercings += p.piercings; allPiercings += p.piercings; }
 
           totalDmg += p.damage;
-          totalAssist += p.assist;
           totalSurv += p.survived;
           totalSamples++;
         }
@@ -554,8 +589,9 @@
         avgDmg: p.battles ? Math.round(p.dmg / p.battles) : 0,
         avgAssist: p.battles ? Math.round(p.assist / p.battles) : 0,
         avgKills: p.battles ? p.kills / p.battles : 0,
-        avgSpot: p.battles ? Math.round(p.spot / p.battles) : 0,
-        surv: p.battles ? (p.surv / p.battles) * 100 : 0
+        surv: p.battles ? (p.surv / p.battles) * 100 : 0,
+        hitPct: p.shots > 0 ? (p.hits / p.shots) * 100 : -1,
+        penPct: p.hits > 0 ? (p.piercings / p.hits) * 100 : -1
       }));
 
       players.sort((a, b) => {
@@ -569,7 +605,8 @@
       document.getElementById("kpiPlayers").textContent = players.length;
       document.getElementById("kpiWr").textContent = BATTLES.length ? `${((totalWins / BATTLES.length) * 100).toFixed(1)}%` : "-";
       document.getElementById("kpiDmg").textContent = totalSamples ? Math.round(totalDmg / totalSamples).toLocaleString("hu-HU") : "-";
-      document.getElementById("kpiAssist").textContent = totalSamples ? Math.round(totalAssist / totalSamples).toLocaleString("hu-HU") : "-";
+      document.getElementById("kpiHit").textContent = fmtPct(allHits, allShots);
+      document.getElementById("kpiPen").textContent = fmtPct(allPiercings, allHits);
       document.getElementById("kpiSurv").textContent = totalSamples ? `${((totalSurv / totalSamples) * 100).toFixed(1)}%` : "-";
       document.getElementById("headerSummary").textContent = BATTLES.length
         ? `Betöltött csaták: ${BATTLES.length} db  |  Játékosok: ${players.length} fő  |  Ellenfél klánok: ${Object.keys(enemyStats).length}`
@@ -587,8 +624,9 @@
           <td>${p.wr.toFixed(1)}%</td>
           <td><strong>${p.avgDmg.toLocaleString("hu-HU")}</strong></td>
           <td>${p.avgAssist.toLocaleString("hu-HU")}</td>
+          <td>${p.hitPct >= 0 ? `${p.hitPct.toFixed(1)}%` : "-"}</td>
+          <td>${p.penPct >= 0 ? `${p.penPct.toFixed(1)}%` : "-"}</td>
           <td>${p.avgKills.toFixed(2)}</td>
-          <td>${p.avgSpot.toLocaleString("hu-HU")}</td>
           <td>${p.surv.toFixed(0)}%</td>
         </tr>
       `).join("");
@@ -611,6 +649,8 @@
             </td>
             <td>${m.wins} / ${m.losses}</td>
             <td>${Math.round(m.dmgSum / m.battles).toLocaleString("hu-HU")}</td>
+            <td>${fmtPct(m.hits, m.shots)}</td>
+            <td>${fmtPct(m.piercings, m.hits)}</td>
             <td>${((m.survSum / m.battles) * 100).toFixed(0)}%</td>
           </tr>
         `;
@@ -670,4 +710,3 @@
   </script>
 </body>
 </html>
- 

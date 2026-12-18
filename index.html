@@ -27,7 +27,7 @@
       min-height: 100vh;
       padding: 20px;
     }
-    .wrap { max-width: 1440px; margin: 0 auto; }
+    .wrap { max-width: 1480px; margin: 0 auto; }
 
     header {
       background: linear-gradient(135deg, #171d26 0%, #10141b 100%);
@@ -43,14 +43,7 @@
       gap: 14px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
-    h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--gold); }
     .meta { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
 
     .upload-grid {
@@ -65,7 +58,7 @@
       background: var(--card);
       border: 2px dashed #3b475c;
       border-radius: 12px;
-      padding: 28px 20px;
+      padding: 24px 20px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -73,51 +66,33 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--gold);
       background: rgba(212, 175, 55, 0.06);
     }
-    .drop-title { font-size: 1.08rem; font-weight: 700; color: var(--gold); }
-    .drop-sub { font-size: 0.86rem; color: var(--muted); }
+    .drop-title { font-size: 1.06rem; font-weight: 700; color: var(--gold); }
+    .drop-sub { font-size: 0.85rem; color: var(--muted); }
 
     .filter-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 10px;
     }
-    .filter-card label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
+    .filter-card label { font-size: 0.82rem; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 600; }
     input[type="text"], select {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border: 1px solid #334155;
       border-radius: 8px;
       font-size: 0.9rem;
       background: #0f131a;
       color: var(--ink);
-    }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-gold {
-      background: linear-gradient(180deg, #e2be47 0%, #b8921e 100%);
-      color: #111317;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
     }
     .btn-subtle {
       background: #0f131a;
@@ -131,12 +106,33 @@
     }
     .btn-subtle:hover { border-color: var(--gold); color: var(--gold); }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--gold); }
+    .kpi-lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
+
+    .chart-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .chart-title { font-size: 0.85rem; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+    svg.trend { width: 100%; height: 140px; display: block; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab-btn {
       background: var(--card);
       color: var(--muted);
@@ -160,44 +156,64 @@
       overflow-x: auto;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.87rem;
-      white-space: nowrap;
-    }
-    th, td {
-      padding: 9px 12px;
-      border-bottom: 1px solid #222a36;
-      text-align: center;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; white-space: nowrap; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #222a36; text-align: center; }
     th {
       background: #1b222d;
       color: #e2e8f0;
       border-bottom: 2px solid var(--gold);
       cursor: pointer;
       user-select: none;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       text-transform: uppercase;
     }
     th:hover { color: var(--gold); }
     td.left, th.left { text-align: left; }
     tbody tr:hover { background: rgba(212, 175, 55, 0.08); }
 
-    .tag-badge {
-      color: var(--gold);
-      font-weight: 700;
+    .wr-bar {
+      display: inline-flex;
+      width: 90px;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #27303f;
+      vertical-align: middle;
+      margin: 0 6px;
     }
+    .wr-win { background: var(--win); }
+    .wr-loss { background: var(--loss); }
+
+    .enemy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      padding: 14px;
+    }
+    .enemy-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+    }
+    .enemy-card:hover, .enemy-card.active { border-color: var(--gold); }
+    .enemy-tag { font-weight: 800; color: var(--gold); font-size: 1rem; }
+    .enemy-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .enemy-detail {
+      margin: 0 14px 14px;
+      padding: 14px;
+      background: #0f131a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .tag-badge { color: var(--gold); font-weight: 700; }
     .res-win { color: var(--win); font-weight: 700; }
     .res-loss { color: var(--loss); font-weight: 700; }
     .res-draw { color: #cbd5e1; font-weight: 700; }
     .hidden { display: none !important; }
-    .empty-msg {
-      padding: 36px 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
+    .empty-msg { padding: 34px 20px; text-align: center; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -205,43 +221,57 @@
     <header>
       <div>
         <h1>🎬 WOT OSZTAG & CW REPLAY ELEMZŐ</h1>
-        <div class="meta" id="headerSummary">Nincs még betöltött replay fájl — húzd be a .wotreplay fájlokat!</div>
+        <div class="meta" id="headerSummary">Csak a most behúzott .wotreplay fájlokból dolgozik — nincs külső tárolás.</div>
       </div>
-      <div class="btn-row">
-        <button class="btn-subtle" type="button" onclick="clearAllReplays()">🗑️ Lista törlése</button>
-      </div>
+      <button class="btn-subtle" type="button" onclick="clearAll()">🗑️ Lista törlése</button>
     </header>
 
     <div class="upload-grid">
       <div id="dropzone" class="dropzone">
-        <div style="font-size:2rem;">📂</div>
+        <div style="font-size:1.9rem;">📂</div>
         <div class="drop-title">Húzd ide a .wotreplay fájlokat</div>
-        <div class="drop-sub">vagy kattints a tallózáshoz (egyszerre több tucat fájlt is kiválaszthatsz)</div>
+        <div class="drop-sub">vagy kattints a tallózáshoz (egyszerre többet is)</div>
         <input id="fileInput" type="file" accept=".wotreplay" multiple hidden />
       </div>
 
       <div class="filter-card">
         <div>
-          <label for="clanFilterInput">Csak adott klán TAG szűrése (opcionális, pl. HUN vagy több vesszővel):</label>
-          <input id="clanFilterInput" type="text" placeholder="Pl.: HUN, CLAN2 (üresen hagyva mindenki látszik)" />
+          <label for="clanFilterInput">Klán TAG szűrő (opcionális, vesszővel elválasztva)</label>
+          <input id="clanFilterInput" type="text" placeholder="Pl.: HUN, CLAN2" />
         </div>
         <div>
-          <label for="teamScopeSelect">Kik szerepeljenek a statisztikában?</label>
+          <label for="teamScopeSelect">Statisztikai kör</label>
           <select id="teamScopeSelect">
-            <option value="ally">Csak a saját csapat (csapattársak + feltöltő)</option>
-            <option value="platoon">Csak a feltöltő osztaga (ha osztagban volt)</option>
-            <option value="all">Minden játékos a csatából (ellenfelek is)</option>
+            <option value="ally">Csak a saját csapat</option>
+            <option value="platoon">Csak a feltöltő osztaga</option>
+            <option value="all">Minden játékos a csatából</option>
           </select>
         </div>
       </div>
     </div>
 
-    <div class="tabs">
-      <button id="tabPlayersBtn" class="tab-btn active" type="button">📊 Játékos átlagok</button>
-      <button id="tabBattlesBtn" class="tab-btn" type="button">⚔️ Feltöltött csaták</button>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" id="kpiBattles">0</div><div class="kpi-lbl">Csata</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiPlayers">0</div><div class="kpi-lbl">Játékos</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiWr">-</div><div class="kpi-lbl">Átlag WR%</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiDmg">-</div><div class="kpi-lbl">Átlag DMG</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiAssist">-</div><div class="kpi-lbl">Átlag Assist</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiSurv">-</div><div class="kpi-lbl">Túlélés %</div></div>
     </div>
 
-    <div id="playersTab" class="table-box">
+    <div class="chart-box">
+      <div class="chart-title">WR% alakulása a feltöltött csaták sorrendjében</div>
+      <svg id="trendSvg" class="trend" viewBox="0 0 1000 140" preserveAspectRatio="none"></svg>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="players">📊 Játékosstatisztika</button>
+      <button class="tab-btn" data-tab="maps">🗺️ Pályastatisztika</button>
+      <button class="tab-btn" data-tab="enemies">🛡️ Ellenfelek dossziéja</button>
+      <button class="tab-btn" data-tab="battles">⚔️ Csaták</button>
+    </div>
+
+    <div id="tab-players" class="table-box">
       <table>
         <thead>
           <tr>
@@ -249,51 +279,71 @@
             <th class="left" data-sort="name">Játékos</th>
             <th data-sort="clan">Klán</th>
             <th data-sort="battles">Csata</th>
-            <th data-sort="winrate">Győzelmi %</th>
-            <th data-sort="avgDmg">Átlag sebzés</th>
-            <th data-sort="avgSpot">Átlag spot</th>
-            <th data-sort="avgBlocked">Átlag blokkolt</th>
-            <th data-sort="avgKills">Átlag ölés</th>
-            <th data-sort="survival">Túlélés %</th>
-            <th data-sort="maxDmg">Max sebzés</th>
+            <th data-sort="wr">WR%</th>
+            <th data-sort="avgDmg">Átlag DMG</th>
+            <th data-sort="avgAssist">Assist</th>
+            <th data-sort="avgKills">Ölés</th>
+            <th data-sort="avgSpot">Spot</th>
+            <th data-sort="surv">Túlélés %</th>
           </tr>
         </thead>
         <tbody id="playersBody"></tbody>
       </table>
-      <div id="playersEmpty" class="empty-msg">Húzz be legalább egy befejezett .wotreplay fájlt a statisztikákhoz!</div>
+      <div id="playersEmpty" class="empty-msg">Még nincs betöltött replay.</div>
     </div>
 
-    <div id="battlesTab" class="table-box hidden">
+    <div id="tab-maps" class="table-box hidden">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Pálya</th>
+            <th>Csata</th>
+            <th>WR%</th>
+            <th>Gy / V</th>
+            <th>Átlag csapat DMG</th>
+            <th>Túlélés %</th>
+          </tr>
+        </thead>
+        <tbody id="mapsBody"></tbody>
+      </table>
+      <div id="mapsEmpty" class="empty-msg">Még nincs betöltött replay.</div>
+    </div>
+
+    <div id="tab-enemies" class="table-box hidden">
+      <div id="enemyGrid" class="enemy-grid"></div>
+      <div id="enemyDetail" class="enemy-detail hidden"></div>
+      <div id="enemiesEmpty" class="empty-msg">Még nincs ellenfél-klán adat a feltöltött replayekben.</div>
+    </div>
+
+    <div id="tab-battles" class="table-box hidden">
       <table>
         <thead>
           <tr>
             <th>#</th>
-            <th class="left">Fájlnév / Időpont</th>
+            <th class="left">Fájlnév</th>
             <th class="left">Pálya</th>
             <th>Eredmény</th>
-            <th>Saját csapat sebzés</th>
-            <th>Top sebző</th>
+            <th>Ellenfél klánok</th>
+            <th>Saját csapat DMG</th>
           </tr>
         </thead>
         <tbody id="battlesBody"></tbody>
       </table>
-      <div id="battlesEmpty" class="empty-msg">Még nincs feldolgozott csata.</div>
+      <div id="battlesEmpty" class="empty-msg">Még nincs betöltött replay.</div>
     </div>
   </div>
 
   <script>
     let BATTLES = [];
-    let sortField = "avgDmg";
-    let sortAsc = false;
+    let playerSort = "avgDmg";
+    let playerAsc = false;
+    let selectedEnemy = null;
 
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
 
     dropzone.addEventListener("click", () => fileInput.click());
-    dropzone.addEventListener("dragover", e => {
-      e.preventDefault();
-      dropzone.classList.add("dragover");
-    });
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
     dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
     dropzone.addEventListener("drop", e => {
       e.preventDefault();
@@ -305,50 +355,42 @@
       fileInput.value = "";
     });
 
-    document.getElementById("clanFilterInput").addEventListener("input", renderAll);
-    document.getElementById("teamScopeSelect").addEventListener("change", renderAll);
-
-    document.getElementById("tabPlayersBtn").addEventListener("click", () => {
-      document.getElementById("tabPlayersBtn").classList.add("active");
-      document.getElementById("tabBattlesBtn").classList.remove("active");
-      document.getElementById("playersTab").classList.remove("hidden");
-      document.getElementById("battlesTab").classList.add("hidden");
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["players", "maps", "enemies", "battles"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+      });
     });
 
-    document.getElementById("tabBattlesBtn").addEventListener("click", () => {
-      document.getElementById("tabBattlesBtn").classList.add("active");
-      document.getElementById("tabPlayersBtn").classList.remove("active");
-      document.getElementById("battlesTab").classList.remove("hidden");
-      document.getElementById("playersTab").classList.add("hidden");
-    });
-
-    document.querySelectorAll("#playersTab th[data-sort]").forEach(th => {
+    document.querySelectorAll("#tab-players th[data-sort]").forEach(th => {
       th.addEventListener("click", () => {
         const key = th.dataset.sort;
-        if (sortField === key) sortAsc = !sortAsc;
-        else { sortField = key; sortAsc = false; }
+        if (playerSort === key) playerAsc = !playerAsc;
+        else { playerSort = key; playerAsc = false; }
         renderAll();
       });
     });
 
-    function clearAllReplays() {
+    document.getElementById("clanFilterInput").addEventListener("input", renderAll);
+    document.getElementById("teamScopeSelect").addEventListener("change", renderAll);
+
+    function clearAll() {
       BATTLES = [];
+      selectedEnemy = null;
       renderAll();
     }
 
     async function handleFiles(fileList) {
       for (const file of fileList) {
         if (!file.name.toLowerCase().endsWith(".wotreplay")) continue;
-        // Duplikátum elkerülése fájlnév alapján
         if (BATTLES.some(b => b.fileName === file.name)) continue;
-
-        try {
-          const buf = await file.arrayBuffer();
-          const parsed = parseWotReplay(buf, file.name);
-          if (parsed) BATTLES.push(parsed);
-        } catch (err) {
-          console.warn("Nem sikerült beolvasni:", file.name, err);
-        }
+        const buf = await file.arrayBuffer();
+        const parsed = parseWotReplay(buf, file.name);
+        if (parsed) BATTLES.push(parsed);
       }
       renderAll();
     }
@@ -356,52 +398,37 @@
     function parseWotReplay(arrayBuffer, fileName) {
       const view = new DataView(arrayBuffer);
       if (arrayBuffer.byteLength < 16) return null;
-
       const blockCount = view.getUint32(4, true);
       let offset = 8;
-      const jsonBlocks = [];
+      const blocks = [];
 
       for (let i = 0; i < Math.min(blockCount, 4); i++) {
         if (offset + 4 > arrayBuffer.byteLength) break;
         const len = view.getUint32(offset, true);
         offset += 4;
         if (len <= 0 || offset + len > arrayBuffer.byteLength) break;
-
-        const slice = new Uint8Array(arrayBuffer, offset, len);
-        offset += len;
         try {
-          const text = new TextDecoder("utf-8").decode(slice);
-          jsonBlocks.push(JSON.parse(text));
+          blocks.push(JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(arrayBuffer, offset, len))));
         } catch (e) {}
+        offset += len;
       }
+      if (blocks.length < 2) return null;
 
-      if (jsonBlocks.length < 2) {
-        // Befejezetlen (kilépett) replay esetén nincs 2. blokk (csata végi eredmény)
-        return null;
-      }
-
-      const meta = jsonBlocks[0] || {};
-      const resultBlock = Array.isArray(jsonBlocks[1]) ? jsonBlocks[1][0] : jsonBlocks[1];
-      const rosterMeta = Array.isArray(jsonBlocks[1]) && jsonBlocks[1][1] ? jsonBlocks[1][1] : {};
-
+      const meta = blocks[0] || {};
+      const resultBlock = Array.isArray(blocks[1]) ? blocks[1][0] : blocks[1];
+      const rosterMeta = Array.isArray(blocks[1]) && blocks[1][1] ? blocks[1][1] : {};
       if (!resultBlock || !resultBlock.vehicles) return null;
 
       const recorderName = meta.playerName || "";
-      const mapName = meta.mapDisplayName || meta.mapName || "Ismeretlen pálya";
-      const dateTime = meta.dateTime || "";
-
-      // Kikeressük a feltöltő csapatát és osztagát
       let recorderTeam = null;
       let recorderPlatoon = null;
-
       const players = [];
-      const vehiclesObj = resultBlock.vehicles;
 
-      for (const [vehId, statsArr] of Object.entries(vehiclesObj)) {
+      for (const [vehId, statsArr] of Object.entries(resultBlock.vehicles)) {
         const st = Array.isArray(statsArr) ? statsArr[0] : statsArr;
         const info = rosterMeta[vehId] || (meta.vehicles && meta.vehicles[vehId]) || {};
         const name = info.name || st.name || `Játékos_${vehId}`;
-        const clan = (info.clanAbbrev || st.clanAbbrev || "").toUpperCase();
+        const clan = String(info.clanAbbrev || st.clanAbbrev || "").toUpperCase();
         const team = st.team || info.team || 0;
         const platoon = info.prebattleID || st.prebattleID || 0;
 
@@ -409,38 +436,53 @@
           recorderTeam = team;
           recorderPlatoon = platoon;
         }
-
         players.push({
-          name,
-          clan,
-          team,
-          platoon,
+          name, clan, team, platoon,
           damage: Number(st.damageDealt) || 0,
+          assist: (Number(st.damageAssistedRadio) || 0) + (Number(st.damageAssistedTrack) || 0),
           spot: Number(st.damageAssistedRadio) || 0,
-          track: Number(st.damageAssistedTrack) || 0,
-          blocked: Number(st.damageBlockedByArmor) || 0,
           kills: Number(st.kills) || 0,
           survived: (st.deathReason === -1 || st.health > 0) ? 1 : 0
         });
       }
 
       const winnerTeam = resultBlock.common ? resultBlock.common.winnerTeam : 0;
-      let outcome = "draw";
-      if (recorderTeam && winnerTeam) {
-        outcome = (winnerTeam === recorderTeam) ? "win" : "loss";
-      }
+      const outcome = (recorderTeam && winnerTeam)
+        ? (winnerTeam === recorderTeam ? "win" : "loss")
+        : "draw";
+
+      const enemyClans = [...new Set(
+        players
+          .filter(p => recorderTeam && p.team !== recorderTeam && p.clan)
+          .map(p => p.clan)
+      )];
 
       return {
         fileName,
-        mapName,
-        dateTime,
-        recorderName,
+        mapName: meta.mapDisplayName || meta.mapName || "Ismeretlen pálya",
         recorderTeam,
         recorderPlatoon,
-        winnerTeam,
         outcome,
+        enemyClans,
         players
       };
+    }
+
+    function renderTrend(battles) {
+      const svg = document.getElementById("trendSvg");
+      if (!battles.length) { svg.innerHTML = ""; return; }
+      let wins = 0;
+      const pts = battles.map((b, i) => {
+        if (b.outcome === "win") wins++;
+        const wr = (wins / (i + 1)) * 100;
+        const x = battles.length === 1 ? 500 : (i / (battles.length - 1)) * 960 + 20;
+        const y = 125 - (wr / 100) * 105;
+        return `${x},${y}`;
+      }).join(" ");
+      svg.innerHTML = `
+        <line x1="20" y1="72" x2="980" y2="72" stroke="#2a3342" stroke-dasharray="4 4"/>
+        <polyline fill="none" stroke="#d4af37" stroke-width="3" points="${pts}"/>
+      `;
     }
 
     function renderAll() {
@@ -451,115 +493,179 @@
       const scope = document.getElementById("teamScopeSelect").value;
 
       const playerMap = {};
+      const mapStats = {};
+      const enemyStats = {};
+      let totalWins = 0, totalDmg = 0, totalAssist = 0, totalSurv = 0, totalSamples = 0;
 
       for (const b of BATTLES) {
         const isWin = b.outcome === "win" ? 1 : 0;
+        if (b.outcome === "win") totalWins++;
+
+        const allies = b.recorderTeam ? b.players.filter(p => p.team === b.recorderTeam) : b.players;
+        const allyDmg = allies.reduce((s, p) => s + p.damage, 0);
+        const allySurv = allies.length ? allies.reduce((s, p) => s + p.survived, 0) / allies.length : 0;
+
+        if (!mapStats[b.mapName]) {
+          mapStats[b.mapName] = { map: b.mapName, battles: 0, wins: 0, losses: 0, dmgSum: 0, survSum: 0 };
+        }
+        const ms = mapStats[b.mapName];
+        ms.battles++;
+        if (b.outcome === "win") ms.wins++;
+        if (b.outcome === "loss") ms.losses++;
+        ms.dmgSum += allyDmg;
+        ms.survSum += allySurv;
+
+        for (const tag of b.enemyClans) {
+          if (!enemyStats[tag]) enemyStats[tag] = { tag, battles: 0, wins: 0, losses: 0, maps: {} };
+          enemyStats[tag].battles++;
+          if (b.outcome === "win") enemyStats[tag].wins++;
+          if (b.outcome === "loss") enemyStats[tag].losses++;
+          enemyStats[tag].maps[b.mapName] = (enemyStats[tag].maps[b.mapName] || 0) + 1;
+        }
 
         for (const p of b.players) {
           if (scope === "ally" && b.recorderTeam && p.team !== b.recorderTeam) continue;
-          if (scope === "platoon") {
-            if (!b.recorderPlatoon || p.platoon !== b.recorderPlatoon) continue;
-          }
-          if (allowedClans.length > 0 && !allowedClans.includes(p.clan)) continue;
+          if (scope === "platoon" && (!b.recorderPlatoon || p.platoon !== b.recorderPlatoon)) continue;
+          if (allowedClans.length && !allowedClans.includes(p.clan)) continue;
 
           if (!playerMap[p.name]) {
-            playerMap[p.name] = {
-              name: p.name,
-              clan: p.clan,
-              battles: 0,
-              wins: 0,
-              dmg: 0,
-              spot: 0,
-              blocked: 0,
-              kills: 0,
-              survived: 0,
-              maxDmg: 0
-            };
+            playerMap[p.name] = { name: p.name, clan: p.clan, battles: 0, wins: 0, dmg: 0, assist: 0, kills: 0, spot: 0, surv: 0 };
           }
-
           const acc = playerMap[p.name];
           if (p.clan) acc.clan = p.clan;
-          acc.battles += 1;
+          acc.battles++;
           acc.wins += isWin;
           acc.dmg += p.damage;
-          acc.spot += p.spot;
-          acc.blocked += p.blocked;
+          acc.assist += p.assist;
           acc.kills += p.kills;
-          acc.survived += p.survived;
-          if (p.damage > acc.maxDmg) acc.maxDmg = p.damage;
+          acc.spot += p.spot;
+          acc.surv += p.survived;
+
+          totalDmg += p.damage;
+          totalAssist += p.assist;
+          totalSurv += p.survived;
+          totalSamples++;
         }
       }
 
-      const list = Object.values(playerMap).map(p => ({
+      const players = Object.values(playerMap).map(p => ({
         ...p,
-        winrate: p.battles ? (p.wins / p.battles) * 100 : 0,
+        wr: p.battles ? (p.wins / p.battles) * 100 : 0,
         avgDmg: p.battles ? Math.round(p.dmg / p.battles) : 0,
+        avgAssist: p.battles ? Math.round(p.assist / p.battles) : 0,
+        avgKills: p.battles ? p.kills / p.battles : 0,
         avgSpot: p.battles ? Math.round(p.spot / p.battles) : 0,
-        avgBlocked: p.battles ? Math.round(p.blocked / p.battles) : 0,
-        avgKills: p.battles ? (p.kills / p.battles) : 0,
-        survival: p.battles ? (p.survived / p.battles) * 100 : 0
+        surv: p.battles ? (p.surv / p.battles) * 100 : 0
       }));
 
-      list.sort((a, b) => {
-        const av = a[sortField];
-        const bv = b[sortField];
-        if (typeof av === "string") {
-          return sortAsc ? av.localeCompare(bv, "hu") : bv.localeCompare(av, "hu");
-        }
-        return sortAsc ? av - bv : bv - av;
+      players.sort((a, b) => {
+        const av = a[playerSort], bv = b[playerSort];
+        return typeof av === "string"
+          ? (playerAsc ? av.localeCompare(bv, "hu") : bv.localeCompare(av, "hu"))
+          : (playerAsc ? av - bv : bv - av);
       });
 
+      document.getElementById("kpiBattles").textContent = BATTLES.length;
+      document.getElementById("kpiPlayers").textContent = players.length;
+      document.getElementById("kpiWr").textContent = BATTLES.length ? `${((totalWins / BATTLES.length) * 100).toFixed(1)}%` : "-";
+      document.getElementById("kpiDmg").textContent = totalSamples ? Math.round(totalDmg / totalSamples).toLocaleString("hu-HU") : "-";
+      document.getElementById("kpiAssist").textContent = totalSamples ? Math.round(totalAssist / totalSamples).toLocaleString("hu-HU") : "-";
+      document.getElementById("kpiSurv").textContent = totalSamples ? `${((totalSurv / totalSamples) * 100).toFixed(1)}%` : "-";
       document.getElementById("headerSummary").textContent = BATTLES.length
-        ? `Betöltött csaták: ${BATTLES.length} db  |  Listázott játékosok: ${list.length} fő`
-        : "Nincs még betöltött replay fájl — húzd be a .wotreplay fájlokat!";
+        ? `Betöltött csaták: ${BATTLES.length} db  |  Játékosok: ${players.length} fő  |  Ellenfél klánok: ${Object.keys(enemyStats).length}`
+        : "Csak a most behúzott .wotreplay fájlokból dolgozik — nincs külső tárolás.";
 
-      const pBody = document.getElementById("playersBody");
-      const pEmpty = document.getElementById("playersEmpty");
-      pEmpty.classList.toggle("hidden", list.length > 0);
+      renderTrend(BATTLES);
 
-      pBody.innerHTML = list.map((p, idx) => `
+      document.getElementById("playersEmpty").classList.toggle("hidden", players.length > 0);
+      document.getElementById("playersBody").innerHTML = players.map((p, i) => `
         <tr>
-          <td>${idx + 1}</td>
+          <td>${i + 1}</td>
           <td class="left"><strong>${p.name}</strong></td>
           <td>${p.clan ? `<span class="tag-badge">[${p.clan}]</span>` : "-"}</td>
           <td>${p.battles}</td>
-          <td>${p.winrate.toFixed(1)}%</td>
+          <td>${p.wr.toFixed(1)}%</td>
           <td><strong>${p.avgDmg.toLocaleString("hu-HU")}</strong></td>
-          <td>${p.avgSpot.toLocaleString("hu-HU")}</td>
-          <td>${p.avgBlocked.toLocaleString("hu-HU")}</td>
+          <td>${p.avgAssist.toLocaleString("hu-HU")}</td>
           <td>${p.avgKills.toFixed(2)}</td>
-          <td>${p.survival.toFixed(0)}%</td>
-          <td>${p.maxDmg.toLocaleString("hu-HU")}</td>
+          <td>${p.avgSpot.toLocaleString("hu-HU")}</td>
+          <td>${p.surv.toFixed(0)}%</td>
         </tr>
       `).join("");
 
-      const bBody = document.getElementById("battlesBody");
-      const bEmpty = document.getElementById("battlesEmpty");
-      bEmpty.classList.toggle("hidden", BATTLES.length > 0);
-
-      bBody.innerHTML = BATTLES.map((b, idx) => {
-        const allies = b.recorderTeam
-          ? b.players.filter(p => p.team === b.recorderTeam)
-          : b.players;
-        const totalTeamDmg = allies.reduce((s, p) => s + p.damage, 0);
-        const topPlayer = [...allies].sort((a, c) => c.damage - a.damage)[0];
-        const resLabel = b.outcome === "win"
-          ? '<span class="res-win">Győzelem</span>'
-          : b.outcome === "loss"
-            ? '<span class="res-loss">Vereség</span>'
-            : '<span class="res-draw">Döntetlen / Egyéb</span>';
-
+      const maps = Object.values(mapStats).sort((a, b) => b.battles - a.battles);
+      document.getElementById("mapsEmpty").classList.toggle("hidden", maps.length > 0);
+      document.getElementById("mapsBody").innerHTML = maps.map(m => {
+        const wr = (m.wins / m.battles) * 100;
+        const lossPct = (m.losses / m.battles) * 100;
         return `
           <tr>
-            <td>${idx + 1}</td>
-            <td class="left"><strong>${b.fileName}</strong><br><span style="color:#94a3b8;font-size:0.78rem;">${b.dateTime}</span></td>
-            <td class="left">${b.mapName}</td>
-            <td>${resLabel}</td>
-            <td>${totalTeamDmg.toLocaleString("hu-HU")}</td>
-            <td>${topPlayer ? `${topPlayer.name} (${topPlayer.damage.toLocaleString("hu-HU")})` : "-"}</td>
+            <td class="left"><strong>${m.map}</strong></td>
+            <td>${m.battles}</td>
+            <td>
+              ${wr.toFixed(1)}%
+              <span class="wr-bar">
+                <span class="wr-win" style="width:${wr}%"></span>
+                <span class="wr-loss" style="width:${lossPct}%"></span>
+              </span>
+            </td>
+            <td>${m.wins} / ${m.losses}</td>
+            <td>${Math.round(m.dmgSum / m.battles).toLocaleString("hu-HU")}</td>
+            <td>${((m.survSum / m.battles) * 100).toFixed(0)}%</td>
           </tr>
         `;
       }).join("");
+
+      const enemies = Object.values(enemyStats).sort((a, b) => b.battles - a.battles);
+      document.getElementById("enemiesEmpty").classList.toggle("hidden", enemies.length > 0);
+      document.getElementById("enemyGrid").innerHTML = enemies.map(e => {
+        const wr = (e.wins / e.battles) * 100;
+        const active = selectedEnemy === e.tag ? "active" : "";
+        return `
+          <div class="enemy-card ${active}" onclick="selectEnemy('${e.tag}')">
+            <div class="enemy-tag">[${e.tag}]</div>
+            <div class="enemy-sub">${e.battles} csata · ${wr.toFixed(1)}% WR</div>
+            <div class="wr-bar" style="width:100%;margin:6px 0 0;">
+              <span class="wr-win" style="width:${wr}%"></span>
+              <span class="wr-loss" style="width:${(e.losses / e.battles) * 100}%"></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const detailEl = document.getElementById("enemyDetail");
+      if (selectedEnemy && enemyStats[selectedEnemy]) {
+        const e = enemyStats[selectedEnemy];
+        const mapList = Object.entries(e.maps).map(([k, v]) => `${k} (${v})`).join(", ");
+        detailEl.classList.remove("hidden");
+        detailEl.innerHTML = `<strong>[${e.tag}]</strong> — ${e.battles} csata (${e.wins} győzelem, ${e.losses} vereség)<br><span style="color:#94a3b8;font-size:0.85rem;">Pályák: ${mapList}</span>`;
+      } else {
+        detailEl.classList.add("hidden");
+      }
+
+      document.getElementById("battlesEmpty").classList.toggle("hidden", BATTLES.length > 0);
+      document.getElementById("battlesBody").innerHTML = BATTLES.map((b, i) => {
+        const allies = b.recorderTeam ? b.players.filter(p => p.team === b.recorderTeam) : b.players;
+        const allyDmg = allies.reduce((s, p) => s + p.damage, 0);
+        const res = b.outcome === "win" ? '<span class="res-win">Győzelem</span>'
+          : b.outcome === "loss" ? '<span class="res-loss">Vereség</span>'
+          : '<span class="res-draw">Döntetlen</span>';
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td class="left">${b.fileName}</td>
+            <td class="left">${b.mapName}</td>
+            <td>${res}</td>
+            <td>${b.enemyClans.length ? b.enemyClans.map(t => `[${t}]`).join(", ") : "-"}</td>
+            <td>${allyDmg.toLocaleString("hu-HU")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function selectEnemy(tag) {
+      selectedEnemy = (selectedEnemy === tag) ? null : tag;
+      renderAll();
     }
   </script>
 </body>

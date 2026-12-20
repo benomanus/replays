@@ -15,6 +15,7 @@
       --border: #2a3342;
       --gold: #d4af37;
       --gold-soft: rgba(212, 175, 55, 0.16);
+      --pen: #ef4444;
       --win: #4ade80;
       --loss: #f87171;
     }
@@ -129,8 +130,20 @@
       padding: 14px 16px;
       margin-bottom: 14px;
     }
-    .chart-title { font-size: 0.85rem; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
-    svg.trend { width: 100%; height: 140px; display: block; }
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .chart-title { font-size: 0.85rem; font-weight: 700; color: var(--gold); }
+    .legend { display: flex; gap: 14px; font-size: 0.8rem; color: var(--muted); align-items: center; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot-wr { width: 12px; height: 3px; background: var(--gold); display: inline-block; }
+    .dot-pen { width: 12px; height: 3px; background: var(--pen); display: inline-block; }
+    svg.trend { width: 100%; height: 155px; display: block; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab-btn {
@@ -261,8 +274,14 @@
     </div>
 
     <div class="chart-box">
-      <div class="chart-title">WR% alakulása a feltöltött csaták sorrendjében</div>
-      <svg id="trendSvg" class="trend" viewBox="0 0 1000 140" preserveAspectRatio="none"></svg>
+      <div class="chart-head">
+        <div class="chart-title">Időrendi trend — kumulált WR% és átlag PEN%</div>
+        <div class="legend">
+          <span><i class="dot-wr"></i>WR%</span>
+          <span><i class="dot-pen"></i>Átlag PEN%</span>
+        </div>
+      </div>
+      <svg id="trendSvg" class="trend" viewBox="0 0 1000 155" preserveAspectRatio="none"></svg>
     </div>
 
     <div class="tabs">
@@ -324,7 +343,7 @@
         <thead>
           <tr>
             <th>#</th>
-            <th class="left">Fájlnév</th>
+            <th class="left">Időpont / Fájlnév</th>
             <th class="left">Pálya</th>
             <th>Eredmény</th>
             <th>Ellenfél klánok</th>
@@ -388,6 +407,40 @@
       renderAll();
     }
 
+    function parseBattleTimestamp(meta, resultBlock, fileName) {
+      const candidates = [
+        meta && meta.dateTime,
+        meta && meta.arenaCreateTime,
+        resultBlock && resultBlock.common && resultBlock.common.arenaCreateTime
+      ];
+
+      for (const raw of candidates) {
+        if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) {
+          return raw > 1e12 ? raw : raw * 1000;
+        }
+        if (typeof raw === "string" && raw.trim()) {
+          const normalized = raw.trim().replace(/\./g, "-").replace(/\//g, "-").replace(" ", "T");
+          const parsed = Date.parse(normalized);
+          if (!Number.isNaN(parsed)) return parsed;
+        }
+      }
+
+      // Tartalék: fájlnévből YYYYMMDD_HHMMSS mintázat
+      const m = fileName.match(/(\d{4})[_-]?(\d{2})[_-]?(\d{2})[T_-](\d{2})[_-]?(\d{2})[_-]?(\d{2})/);
+      if (m) {
+        const ts = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+        if (!Number.isNaN(ts)) return ts;
+      }
+      return 0;
+    }
+
+    function sortBattlesChronologically() {
+      BATTLES.sort((a, b) => {
+        if (a.timestamp !== b.timestamp) return a.timestamp - b.timestamp;
+        return a.fileName.localeCompare(b.fileName, "hu");
+      });
+    }
+
     async function handleFiles(fileList) {
       for (const file of fileList) {
         if (!file.name.toLowerCase().endsWith(".wotreplay")) continue;
@@ -396,6 +449,7 @@
         const parsed = parseWotReplay(buf, file.name);
         if (parsed) BATTLES.push(parsed);
       }
+      sortBattlesChronologically();
       renderAll();
     }
 
@@ -476,8 +530,13 @@
           .map(p => p.clan)
       )];
 
+      const timestamp = parseBattleTimestamp(meta, resultBlock, fileName);
+      const dateLabel = meta.dateTime || (timestamp ? new Date(timestamp).toLocaleString("hu-HU") : "");
+
       return {
         fileName,
+        timestamp,
+        dateLabel,
         mapName: meta.mapDisplayName || meta.mapName || "Ismeretlen pálya",
         recorderTeam,
         recorderPlatoon,
@@ -492,20 +551,70 @@
       return `${((num / den) * 100).toFixed(1)}%`;
     }
 
+    function buildSegmentedPolylines(points) {
+      const segments = [];
+      let current = [];
+      for (const pt of points) {
+        if (pt === null) {
+          if (current.length >= 2) segments.push(current.join(" "));
+          current = [];
+        } else {
+          current.push(`${pt.x},${pt.y}`);
+        }
+      }
+      if (current.length >= 2) segments.push(current.join(" "));
+      return segments;
+    }
+
     function renderTrend(battles) {
       const svg = document.getElementById("trendSvg");
       if (!battles.length) { svg.innerHTML = ""; return; }
+
       let wins = 0;
-      const pts = battles.map((b, i) => {
+      let cumHits = 0;
+      let cumPiercings = 0;
+
+      const wrPoints = [];
+      const penPoints = [];
+
+      battles.forEach((b, i) => {
         if (b.outcome === "win") wins++;
         const wr = (wins / (i + 1)) * 100;
         const x = battles.length === 1 ? 500 : (i / (battles.length - 1)) * 960 + 20;
-        const y = 125 - (wr / 100) * 105;
-        return `${x},${y}`;
-      }).join(" ");
+        const yWr = 138 - (wr / 100) * 118;
+        wrPoints.push({ x, y: yWr });
+
+        const allies = b.recorderTeam ? b.players.filter(p => p.team === b.recorderTeam) : b.players;
+        for (const p of allies) {
+          if (p.hits !== null && p.hits > 0) cumHits += p.hits;
+          if (p.piercings !== null) cumPiercings += p.piercings;
+        }
+        if (cumHits > 0) {
+          const penPct = Math.min(100, (cumPiercings / cumHits) * 100);
+          const yPen = 138 - (penPct / 100) * 118;
+          penPoints.push({ x, y: yPen });
+        } else {
+          penPoints.push(null);
+        }
+      });
+
+      const wrLines = buildSegmentedPolylines(wrPoints)
+        .map(pts => `<polyline fill="none" stroke="#d4af37" stroke-width="3" points="${pts}"/>`)
+        .join("");
+
+      const penLines = buildSegmentedPolylines(penPoints)
+        .map(pts => `<polyline fill="none" stroke="#ef4444" stroke-width="2.6" points="${pts}"/>`)
+        .join("");
+
       svg.innerHTML = `
-        <line x1="20" y1="72" x2="980" y2="72" stroke="#2a3342" stroke-dasharray="4 4"/>
-        <polyline fill="none" stroke="#d4af37" stroke-width="3" points="${pts}"/>
+        <line x1="20" y1="20" x2="980" y2="20" stroke="#222a36" stroke-dasharray="3 4"/>
+        <line x1="20" y1="79" x2="980" y2="79" stroke="#2a3342" stroke-dasharray="4 4"/>
+        <line x1="20" y1="138" x2="980" y2="138" stroke="#2a3342"/>
+        <text x="24" y="16" fill="#94a3b8" font-size="11">100%</text>
+        <text x="24" y="75" fill="#94a3b8" font-size="11">50%</text>
+        <text x="24" y="134" fill="#94a3b8" font-size="11">0%</text>
+        ${penLines}
+        ${wrLines}
       `;
     }
 
@@ -609,7 +718,7 @@
       document.getElementById("kpiPen").textContent = fmtPct(allPiercings, allHits);
       document.getElementById("kpiSurv").textContent = totalSamples ? `${((totalSurv / totalSamples) * 100).toFixed(1)}%` : "-";
       document.getElementById("headerSummary").textContent = BATTLES.length
-        ? `Betöltött csaták: ${BATTLES.length} db  |  Játékosok: ${players.length} fő  |  Ellenfél klánok: ${Object.keys(enemyStats).length}`
+        ? `Betöltött csaták: ${BATTLES.length} db (időrendben)  |  Játékosok: ${players.length} fő  |  Ellenfél klánok: ${Object.keys(enemyStats).length}`
         : "Csak a most behúzott .wotreplay fájlokból dolgozik — nincs külső tárolás.";
 
       renderTrend(BATTLES);
@@ -693,7 +802,7 @@
         return `
           <tr>
             <td>${i + 1}</td>
-            <td class="left">${b.fileName}</td>
+            <td class="left"><strong>${b.fileName}</strong>${b.dateLabel ? `<br><span style="color:#94a3b8;font-size:0.78rem;">${b.dateLabel}</span>` : ""}</td>
             <td class="left">${b.mapName}</td>
             <td>${res}</td>
             <td>${b.enemyClans.length ? b.enemyClans.map(t => `[${t}]`).join(", ") : "-"}</td>
